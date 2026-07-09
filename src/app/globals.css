@@ -1,26 +1,139 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #05060a;
+  --sky: #57b1ff;
+  --sky-bright: #8fd0ff;
+  --text: #f2f6fb;
+  --text-dim: rgba(242, 246, 251, 0.52);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html { background: var(--bg); }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
+
+::selection { background: rgba(87, 177, 255, 0.35); }
+
+/* huge display type */
+.display {
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 0.96;
+}
+
+.kicker {
+  font-size: 11px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--sky);
+}
+
+/* soft glow blob */
+.glow-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* blend canvases/stills into the page background */
+.img-blend {
+  -webkit-mask-image: radial-gradient(ellipse 72% 66% at 50% 50%, black 48%, transparent 88%);
+  mask-image: radial-gradient(ellipse 72% 66% at 50% 50%, black 48%, transparent 88%);
+}
+
+/* subtle film grain */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -100%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  animation: grain-shift 0.9s steps(4) infinite;
+}
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-2%, 1%); }
+  50% { transform: translate(1%, -2%); }
+  75% { transform: translate(-1%, 2%); }
+  100% { transform: translate(2%, -1%); }
+}
+
+/* glowing CTA */
+.cta-glow {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 14px 38px;
+  border: 1px solid rgba(87, 177, 255, 0.6);
+  border-radius: 9999px;
+  color: #cfe7ff;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: #0a1322;
+  transition: background 0.3s ease;
+}
+.cta-glow:hover { background: #12233f; }
+.cta-glow::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  background: linear-gradient(120deg, #2f7bff, #8fd0ff, #2f7bff);
+  background-size: 200% 200%;
+  z-index: -1;
+  filter: blur(14px);
+  opacity: 0.4;
+  animation: cta-sheen 4s ease-in-out infinite;
+}
+.cta-ghost {
+  display: inline-block;
+  padding: 14px 38px;
+  border: 1px solid rgba(242, 246, 251, 0.25);
+  border-radius: 9999px;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+.cta-ghost:hover { color: var(--text); border-color: rgba(242, 246, 251, 0.6); }
+@keyframes cta-sheen {
+  0%, 100% { background-position: 0% 50%; opacity: 0.35; }
+  50% { background-position: 100% 50%; opacity: 0.65; }
+}
+
+/* floating label connector line */
+.tag-line {
+  stroke: var(--sky-bright);
+  stroke-width: 1.1;
+  fill: none;
+  filter: drop-shadow(0 0 6px rgba(143, 208, 255, 0.55));
+}
+
+/* brand page reveal-on-scroll */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.6, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+[data-reveal].in { opacity: 1; transform: none; }
